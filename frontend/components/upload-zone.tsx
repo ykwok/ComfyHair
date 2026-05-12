@@ -7,10 +7,11 @@ import { toast } from "sonner";
 
 interface UploadZoneProps {
   image: string | null;
-  onImageChange: (image: string | null) => void;
+  file: File | null;
+  onImageChange: (image: string | null, file: File | null) => void;
 }
 
-export function UploadZone({ image, onImageChange }: UploadZoneProps) {
+export function UploadZone({ image, file, onImageChange }: UploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -26,23 +27,23 @@ export function UploadZone({ image, onImageChange }: UploadZoneProps) {
     return true;
   };
 
-  const handleFile = (file: File) => {
-    if (!validateFile(file)) return;
+  const handleFile = (f: File) => {
+    if (!validateFile(f)) return;
     const reader = new FileReader();
     reader.onload = (e) => {
       const result = e.target?.result as string;
-      onImageChange(result);
+      onImageChange(result, f);
       toast.success("图片上传成功", { description: "已自动识别人脸区域" });
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(f);
   };
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
       setIsDragging(false);
-      const file = e.dataTransfer.files[0];
-      if (file) handleFile(file);
+      const droppedFile = e.dataTransfer.files[0];
+      if (droppedFile) handleFile(droppedFile);
     },
     [onImageChange]
   );
@@ -62,8 +63,8 @@ export function UploadZone({ image, onImageChange }: UploadZoneProps) {
       const items = e.clipboardData.items;
       for (const item of items) {
         if (item.type.startsWith("image/")) {
-          const file = item.getAsFile();
-          if (file) handleFile(file);
+          const pastedFile = item.getAsFile();
+          if (pastedFile) handleFile(pastedFile);
           return;
         }
       }
@@ -72,8 +73,8 @@ export function UploadZone({ image, onImageChange }: UploadZoneProps) {
   );
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) handleFile(file);
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) handleFile(selectedFile);
   };
 
   return (
@@ -116,6 +117,9 @@ export function UploadZone({ image, onImageChange }: UploadZoneProps) {
               src={image}
               alt="Uploaded preview"
               className="aspect-square w-full object-cover"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = "/file.svg";
+              }}
             />
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="rounded-full border-2 border-dashed border-white/70 bg-black/30 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
@@ -127,7 +131,7 @@ export function UploadZone({ image, onImageChange }: UploadZoneProps) {
             variant="destructive"
             size="icon"
             className="absolute -right-2 -top-2 h-7 w-7 rounded-full shadow-md"
-            onClick={() => onImageChange(null)}
+            onClick={() => onImageChange(null, null)}
           >
             <X className="h-3.5 w-3.5" />
           </Button>
