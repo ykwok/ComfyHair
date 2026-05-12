@@ -1,0 +1,88 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# === Node.js ===
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.npm
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# === Next.js ===
+.next/
+out/
+
+# === TypeScript ===
+*.tsbuildinfo
+
+# === IDE / Editors ===
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# === Logs ===
+logs
+*.log
+
+# === Testing ===
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# === Database ===
+*.db
+*.sqlite
+*.sqlite3
+
+# === Uploads / Local Storage ===
+uploads/
+local_storage/
+
+# === Docker ===
+.dockerignore
+
+# === Secrets ===
+*.pem
+*.key
+.env.local
+.env.*.local

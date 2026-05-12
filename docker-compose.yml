@@ -1,0 +1,175 @@
+# ============================================
+# ComfyHair — 本地开发一键启动
+# docker-compose up -d
+# ============================================
+
+version: "3.9"
+
+services:
+  # --- 前端 (Next.js 开发服务器) ---
+  frontend:
+    build:
+      context: ./frontend
+      target: deps
+    command: npm run dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - comfyhair-net
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      - backend
+
+  # --- 后端 (FastAPI + Uvicorn) ---
+  backend:
+    build:
+      context: ./backend
+      target: production
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=ComfyHair API
+      - DEBUG=true
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-change-me}
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/hairstylegen
+      - REDIS_URL=redis://redis:6379/0
+      - STORAGE_TYPE=${STORAGE_TYPE:-local}
+      - STORAGE_LOCAL_PATH=/app/uploads
+      - CORS_ORIGINS=http://localhost:3000
+      - COMFYUI_MODE=${COMFYUI_MODE:-local}
+      - COMFYUI_API_URL=${COMFYUI_API_URL:-http://comfyui:8188}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - DEFAULT_REVIEW_MODEL=${DEFAULT_REVIEW_MODEL:-gemini}
+    volumes:
+      - ./backend:/app
+      - backend-uploads:/app/uploads
+    networks:
+      - comfyhair-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # --- PostgreSQL 数据库 ---
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hairstylegen
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - comfyhair-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hairstylegen"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # --- Redis 缓存 / 消息队列 ---
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - comfyhair-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # --- Celery 异步任务 Worker ---
+  celery-worker:
+    build:
+      context: ./backend
+      target: production
+    command: celery -A app.tasks.celery_app worker --loglevel=info
+    environment:
+      - APP_NAME=ComfyHair API
+      - DEBUG=true
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-change-me}
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/hairstylegen
+      - REDIS_URL=redis://redis:6379/0
+      - STORAGE_TYPE=${STORAGE_TYPE:-local}
+      - STORAGE_LOCAL_PATH=/app/uploads
+      - CORS_ORIGINS=http://localhost:3000
+      - COMFYUI_MODE=${COMFYUI_MODE:-local}
+      - COMFYUI_API_URL=${COMFYUI_API_URL:-http://comfyui:8188}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - DEFAULT_REVIEW_MODEL=${DEFAULT_REVIEW_MODEL:-gemini}
+    volumes:
+      - ./backend:/app
+      - backend-uploads:/app/uploads
+    networks:
+      - comfyhair-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # --- ComfyUI (可选，需要 GPU) ---
+  # 取消注释以下服务以在本地运行 ComfyUI
+  # comfyui:
+  #   image: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+  #   ports:
+  #     - "8188:8188"
+  #   volumes:
+  #     - ./workflows:/app/workflows
+  #     - comfyui-models:/app/models
+  #   networks:
+  #     - comfyhair-net
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [gpu]
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:8188/system_stats"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 60s
+
+volumes:
+  postgres-data:
+  redis-data:
+  backend-uploads:
+  # comfyui-models:
+
+networks:
+  comfyhair-net:
+    driver: bridge
