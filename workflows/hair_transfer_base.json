@@ -1,0 +1,110 @@
+{
+  "1": {
+    "inputs": {
+      "image": "input_face.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Input Face Image"
+    }
+  },
+  "2": {
+    "inputs": {
+      "image": "reference_hairstyle.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Reference Hairstyle"
+    }
+  },
+  "3": {
+    "inputs": {
+      "model": "ip-adapter-faceid-plusv2_sd15",
+      "preset": "PLUS FACE (portraits)",
+      "lora_strength": 0.6,
+      "provider": "CPU"
+    },
+    "class_type": "IPAdapterFaceID",
+    "_meta": {
+      "title": "IP-Adapter FaceID"
+    }
+  },
+  "4": {
+    "inputs": {
+      "width": 512,
+      "height": 512,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Empty Latent Image"
+    }
+  },
+  "5": {
+    "inputs": {
+      "text": "masterpiece, best quality, realistic hair transfer, detailed hair texture, natural lighting",
+      "clip": ["6", 1]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Positive Prompt"
+    }
+  },
+  "6": {
+    "inputs": {
+      "text": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry",
+      "clip": ["6", 1]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "7": {
+    "inputs": {
+      "seed": 42,
+      "steps": 25,
+      "cfg": 7.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.75,
+      "model": ["8", 0],
+      "positive": ["5", 0],
+      "negative": ["6", 0],
+      "latent_image": ["4", 0]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "8": {
+    "inputs": {
+      "ckpt_name": "stablehair_v1.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Load StableHair Checkpoint"
+    }
+  },
+  "9": {
+    "inputs": {
+      "samples": ["7", 0],
+      "vae": ["8", 2]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "10": {
+    "inputs": {
+      "filename_prefix": "hair_transfer",
+      "images": ["9", 0]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Output Image"
+    }
+  }
+}

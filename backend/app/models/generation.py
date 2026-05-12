@@ -1,7 +1,7 @@
 import enum
 import uuid
 
-from sqlalchemy import Column, Enum, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, Enum, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -72,6 +72,7 @@ class GenerationResult(Base):
     )
     result_image_url = Column(String(512), nullable=True)
     model_review = Column(Text, nullable=True)
+    model_reviews_json = Column(JSON, nullable=True)  # {"gemini": "...", "gpt4o": "...", "claude": "..."}
 
     generation = relationship("Generation", back_populates="results")
     hairstyle = relationship("Hairstyle", back_populates="results")

@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from sqlalchemy.orm import Session
 
@@ -49,11 +49,15 @@ def get_generation_status(db: Session, generation_id: str) -> GenerationStatusRe
     gen = get_generation_or_404(db, generation_id)
     result_urls = []
     model_reviews = []
+    model_reviews_by_model: Dict[str, str] = {}
+
     for r in gen.results:
         if r.result_image_url:
             result_urls.append(r.result_image_url)
         if r.model_review:
             model_reviews.append(r.model_review)
+        if r.model_reviews_json:
+            model_reviews_by_model.update(r.model_reviews_json)
 
     return GenerationStatusRead(
         task_id=gen.id,
@@ -62,6 +66,7 @@ def get_generation_status(db: Session, generation_id: str) -> GenerationStatusRe
         error_message=gen.error_message,
         result_image_urls=result_urls if result_urls else None,
         model_reviews=model_reviews if model_reviews else None,
+        model_reviews_by_model=model_reviews_by_model if model_reviews_by_model else None,
     )
 
 

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -10,6 +10,7 @@ class GenerationResultRead(BaseModel):
     hairstyle_id: Optional[str]
     result_image_url: Optional[str]
     model_review: Optional[str]
+    model_reviews_json: Optional[Dict[str, str]]
 
     class Config:
         from_attributes = True
@@ -22,6 +23,7 @@ class GenerationStatusRead(BaseModel):
     error_message: Optional[str]
     result_image_urls: Optional[List[str]]
     model_reviews: Optional[List[str]]
+    model_reviews_by_model: Optional[Dict[str, str]]
 
 
 class GenerationCreate(BaseModel):

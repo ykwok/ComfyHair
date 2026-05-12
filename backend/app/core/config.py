@@ -33,6 +33,22 @@ class Settings(BaseSettings):
     # CORS
     cors_origins: str = "http://localhost:3000"
 
+    # ComfyUI
+    comfyui_mode: str = "local"  # local, runpod, comfyicu
+    comfyui_api_url: str = "http://localhost:8188"
+    comfyui_timeout: int = 300  # seconds
+    runpod_api_key: Optional[str] = None
+    runpod_endpoint_id: Optional[str] = None
+    comfyicu_api_key: Optional[str] = None
+    comfyicu_endpoint_id: Optional[str] = None
+
+    # LLM
+    gemini_api_key: Optional[str] = None
+    openai_api_key: Optional[str] = None
+    anthropic_api_key: Optional[str] = None
+    llm_timeout: int = 10  # seconds
+    llm_max_retries: int = 3
+
     @property
     def cors_origins_list(self) -> List[str]:
         return [origin.strip() for origin in self.cors_origins.split(",")]
