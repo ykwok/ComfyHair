@@ -10,7 +10,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+# lib/ (excluded globally; frontend/lib is force-added)
 lib64/
 parts/
 sdist/
@@ -84,5 +84,18 @@ local_storage/
 # === Secrets ===
 *.pem
 *.key
+.env
 .env.local
 .env.*.local
+
+# === Vercel ===
+.vercel
+
+# === Terraform / Infra ===
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# === Misc ===
+coverage/
+*.pid

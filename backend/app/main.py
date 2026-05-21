@@ -12,12 +12,14 @@ from app.core.exceptions import (
     generic_exception_handler,
     validation_exception_handler,
 )
-from app.core.logging import setup_logging
+from app.core.logging import setup_logging, get_logger
+from app.core.redis import is_redis_available
 from app.db.session import engine
 from app.models import Base
 
 settings = get_settings()
 setup_logging()
+logger = get_logger(__name__)
 
 
 @asynccontextmanager
@@ -58,6 +60,25 @@ app.include_router(api_router, prefix=settings.api_v1_prefix)
 app.mount("/uploads", StaticFiles(directory=settings.storage_local_path), name="uploads")
 
 
+def _check_db() -> bool:
+    try:
+        from sqlalchemy import text
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return True
+    except Exception as e:
+        logger.warning("Database health check failed: %s", e)
+        return False
+
+
 @app.get("/health", tags=["Health"])
 async def health_check():
-    return {"status": "ok"}
+    db_ok = _check_db()
+    redis_ok = is_redis_available()
+    status_code = 200 if db_ok else 503
+    return {
+        "status": "healthy" if db_ok else "degraded",
+        "database": "connected" if db_ok else "disconnected",
+        "redis": "connected" if redis_ok else "disconnected",
+        "version": "1.0.0",
+    }
