@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
+import { AppSidebar } from "@/components/app-sidebar";
+import { TopBar } from "@/components/top-bar";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Providers } from "@/components/providers";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-sans",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "ComfyHair - AI 发型试戴",
-  description: "用 AI 为你推荐最适合的发型，一键试戴，多款发型效果对比",
+  title: "ATT Sourcing - AI 候选人筛选助手",
+  description: "面向猎头实习生的 AI 候选人筛选与话术生成工具",
 };
 
 export default function RootLayout({
@@ -30,20 +26,26 @@ export default function RootLayout({
     <html
       lang="zh-CN"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <Toaster position="top-center" />
-        </ThemeProvider>
+      <body className="min-h-full bg-background text-foreground">
+        <Providers>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <div className="flex min-h-screen">
+              <AppSidebar />
+              <div className="flex flex-col flex-1 min-w-0">
+                <TopBar />
+                <main className="flex-1 p-4 md:p-6">{children}</main>
+              </div>
+            </div>
+            <Toaster position="top-center" />
+          </ThemeProvider>
+        </Providers>
       </body>
     </html>
   );
